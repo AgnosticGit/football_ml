@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 720" width="760" height="720" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#8b95a5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <filter id="s" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <rect width="760" height="720" fill="#0d1117"/>
+
+  <!-- входы -->
+  <rect x="250" y="20" width="460" height="48" rx="10" fill="#1c2128" stroke="#4d5766" filter="url(#s)"/>
+  <text x="480" y="40" text-anchor="middle" font-size="14" font-weight="600" fill="#e6edf3">feed1_events</text>
+  <text x="480" y="58" text-anchor="middle" font-size="12" fill="#9da7b3">[10 интервалов × 177 кодов]</text>
+
+  <rect x="20" y="250" width="190" height="48" rx="10" fill="#1c2128" stroke="#4d5766" filter="url(#s)"/>
+  <text x="115" y="270" text-anchor="middle" font-size="14" font-weight="600" fill="#e6edf3">open_matches</text>
+  <text x="115" y="288" text-anchor="middle" font-size="12" fill="#9da7b3">история матчей</text>
+
+  <!-- 1 -->
+  <rect x="250" y="98" width="460" height="92" rx="12" fill="#1f1836" stroke="#a78bfa" stroke-width="1.5" filter="url(#s)"/>
+  <text x="270" y="122" font-size="15" font-weight="700" fill="#d8c8ff">1. Event Embedding</text>
+  <text x="270" y="146" font-size="12.5" fill="#bfb0e6">x @ E[177×32] → LayerNorm → ReLU</text>
+  <text x="270" y="164" font-size="12.5" fill="#bfb0e6">→ Linear 32→128 → ReLU → Linear 128→177</text>
+  <text x="270" y="182" font-size="12.5" font-weight="600" fill="#d8c8ff">выход: E[177×32]</text>
+
+  <!-- 2 -->
+  <rect x="250" y="222" width="460" height="112" rx="12" fill="#1f1836" stroke="#a78bfa" stroke-width="1.5" filter="url(#s)"/>
+  <text x="270" y="246" font-size="15" font-weight="700" fill="#d8c8ff">2. Event Encoder</text>
+  <text x="270" y="270" font-size="12.5" fill="#bfb0e6">log1p(x) @ E → LayerNorm → concat(2) → Linear 34→64 + pos</text>
+  <text x="270" y="288" font-size="12.5" fill="#bfb0e6">→ TransformerEncoder (2 слоя, 4 головы, d=64, ff=128)</text>
+  <text x="270" y="306" font-size="12.5" fill="#bfb0e6">→ concat(mean, max) → Linear 128→64 → LayerNorm</text>
+  <text x="270" y="324" font-size="12.5" font-weight="600" fill="#d8c8ff">выход: Match Embedding 64</text>
+
+  <!-- рейтинги -->
+  <rect x="20" y="350" width="190" height="112" rx="12" fill="#2b2210" stroke="#e0a82e" stroke-width="1.5" filter="url(#s)"/>
+  <text x="36" y="374" font-size="15" font-weight="700" fill="#ffd77a">Рейтинги</text>
+  <text x="36" y="398" font-size="12.5" fill="#e6c789">онлайн: Пуассон</text>
+  <text x="36" y="416" font-size="12.5" fill="#e6c789">пакетные: Dixon-Coles</text>
+  <text x="36" y="434" font-size="12.5" fill="#e6c789">tau=365, reg=10</text>
+  <text x="36" y="452" font-size="12.5" fill="#e6c789">пересчёт каждые 7 дней</text>
+
+  <!-- 3 -->
+  <rect x="250" y="366" width="460" height="128" rx="12" fill="#0f2a27" stroke="#2dd4bf" stroke-width="1.5" filter="url(#s)"/>
+  <text x="270" y="390" font-size="15" font-weight="700" fill="#7ff0dd">3. Team Encoder <tspan font-size="12" font-weight="400" fill="#86c4b8">(общие веса для хозяев и гостей)</tspan></text>
+  <text x="270" y="414" font-size="12.5" fill="#a6ddd2">последние K=20 матчей: [37 признаков, days, has_event, valid,</text>
+  <text x="270" y="432" font-size="12.5" fill="#a6ddd2">Linear 64→32 (Match Embedding)]</text>
+  <text x="270" y="450" font-size="12.5" fill="#a6ddd2">→ Linear 72→64 → ReLU → Dropout 0,1 → GRU 64</text>
+  <text x="270" y="468" font-size="12.5" fill="#a6ddd2">→ Linear 64→64 → LayerNorm</text>
+  <text x="270" y="486" font-size="12.5" font-weight="600" fill="#7ff0dd">выход: Team Embedding 64</text>
+
+  <!-- 4 -->
+  <rect x="250" y="526" width="460" height="128" rx="12" fill="#33150f" stroke="#f0715b" stroke-width="1.5" filter="url(#s)"/>
+  <text x="270" y="550" font-size="15" font-weight="700" fill="#ffb3a4">4. Prediction Network</text>
+  <text x="270" y="574" font-size="12.5" fill="#f0c1b8">concat(TE_h, TE_a, TE_h·TE_a, числа ≈40, Embedding(лига, 8))</text>
+  <text x="270" y="592" font-size="12.5" fill="#f0c1b8">→ [Linear → LayerNorm → ReLU → Dropout 0,2] 256 → 128 → 64</text>
+  <text x="270" y="610" font-size="12.5" fill="#f0c1b8">→ Linear 64→4 (нулевая инициализация)</text>
+  <text x="270" y="628" font-size="12.5" fill="#f0c1b8">+ offset (log λ пакетных рейтингов) → clamp[-5, 4] → exp</text>
+  <text x="270" y="646" font-size="12.5" font-weight="600" fill="#ffb3a4">Poisson NLL, 3 seed, усреднение</text>
+
+  <!-- выход -->
+  <rect x="250" y="676" width="460" height="34" rx="10" fill="#1c2128" stroke="#4d5766" filter="url(#s)"/>
+  <text x="480" y="698" text-anchor="middle" font-size="13" font-weight="600" fill="#e6edf3">λ: home_goals, away_goals, home_corners, away_corners</text>
+
+  <!-- стрелки -->
+  <g fill="none" stroke="#8b95a5" stroke-width="1.6" marker-end="url(#a)">
+    <line x1="480" y1="68" x2="480" y2="96"/>
+    <line x1="480" y1="190" x2="480" y2="220"/>
+    <line x1="480" y1="334" x2="480" y2="364"/>
+    <line x1="480" y1="494" x2="480" y2="524"/>
+    <line x1="480" y1="654" x2="480" y2="674"/>
+    <line x1="115" y1="298" x2="115" y2="348"/>
+    <line x1="210" y1="406" x2="248" y2="406"/>
+    <path d="M115 462 L115 590 L248 590"/>
+  </g>
+</svg>

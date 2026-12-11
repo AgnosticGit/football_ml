@@ -1,0 +1,15 @@
+# Python 3.12 или новее. Только CPU (по правилам задачи GPU нет).
+# Проверено на двух наборах: минимальные версии из этого файла (Python 3.12) и самые новые (Python 3.14).
+# torch лучше ставить CPU-сборкой:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+# Остальное: pip install -r requirements.txt
+
+numpy>=2.0
+pandas>=2.2
+pyarrow>=16.1
+scipy>=1.13
+scikit-learn>=1.5
+torch>=2.4
+ipykernel
+nbconvert
+nbformat

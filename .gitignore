@@ -1,0 +1,8 @@
+data/
+features/
+artifacts/
+predictions_spring.parquet
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.venv/
