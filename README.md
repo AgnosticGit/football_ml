@@ -1,13 +1,32 @@
 # Запуск
 
-Из папки проекта (код в `src/` рядом с ноутбуком, данные в `data/` и `data/spring/`):
+**1. Данные.** Положите файлы рядом с ноутбуком:
+
+```
+data/
+├── core_matches.parquet
+├── open_matches.parquet
+├── feed1_events.parquet
+└── spring/                      ← данные весны
+    ├── core_matches.parquet     обязателен: это матчи, которые прогнозируем
+    ├── open_matches.parquet     по желанию
+    └── feed1_events.parquet     по желанию
+```
+
+Без `data/spring/core_matches.parquet` ноутбук обучится, но файл прогнозов не создаст.
+
+**2. Установка и запуск** (из папки проекта):
 
 ```
 pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute solution.ipynb
 ```
 
-Результат: `predictions_spring.parquet`. Только CPU. Полный запуск на 16 ядрах занимает около 20–25 минут (в него входят контрольная проверка и создание кэша `features/` при первом запуске).
+Или откройте `solution.ipynb` и выполните все ячейки подряд.
+
+**3. Результат:** `predictions_spring.parquet` в папке проекта, по строке на матч из `data/spring/core_matches.parquet`.
+
+Нужен только CPU. Полный запуск на 16 ядрах занимает около 25 минут: обучение, контрольная проверка и при первом запуске создание кэша `features/`.
 
 # Архитектура
 
